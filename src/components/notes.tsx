@@ -6,7 +6,7 @@ type NoteProps = {
   id: number
 } & Omit<TouchableOpacityProps, "id">
 
-export function Note({ title, id, ...touchableProps }: NoteProps) {
+export function NoteCard({ title, id, ...touchableProps }: NoteProps) {
   const route = useRouter()
   return (
     <TouchableOpacity {...touchableProps} onPress={() => route.push({ pathname: "/[id]", params: {id}})}>
