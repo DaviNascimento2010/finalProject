@@ -1,16 +1,21 @@
+import { Link } from "expo-router"
 import { StyleSheet, Text, View } from "react-native"
 
 type NoteProps = {
   title: string
+  id: number
 }
 
-export function Note(props: NoteProps) {
+export function Note(props: NoteProps,) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>
-        {props.title}
-      </Text>
-    </View>
+    <Link href={{pathname: "/[id]", params: {id: props.id} }} >
+      <View style={styles.container}>
+        <Text style={styles.title}>
+          {props.title}
+        </Text>
+      </View>
+    </Link>
+    
   )
 }
 

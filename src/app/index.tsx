@@ -9,6 +9,7 @@ export default function Index() {
 
     // Query for the notes's titles
     type Note = {
+      id: number
       title: string
     }
     const [notes, setNotes] = useState<Note[]>([])
@@ -18,7 +19,7 @@ export default function Index() {
     }, [])
 
     async function getNotes() {
-      const result = await db.getAllAsync<Note>("SELECT title FROM notes");
+      const result = await db.getAllAsync<Note>("SELECT id, title FROM notes");
       setNotes(result)
     }
     
@@ -81,7 +82,7 @@ export default function Index() {
           data={notes}
           renderItem={({ item }) => {
             if (item.title != "") {
-              return <Note title={item.title} />
+              return <Note title={item.title} id={item.id} />
             }
           }}
         />
