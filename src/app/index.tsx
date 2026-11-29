@@ -1,4 +1,5 @@
 import { NoteCard } from "@/components/notes"
+import { getNotes } from "@/services/notes";
 import { Note } from "@/types/notes";
 import { useSQLiteContext } from "expo-sqlite"
 import { useInsertionEffect, useState } from "react";
@@ -9,17 +10,16 @@ export default function Index() {
     const db = useSQLiteContext();
 
     // Query for the notes's titles
-    
     const [notes, setNotes] = useState<Note[]>([])
 
-    useInsertionEffect(() => {
-      getNotes()
-    }, [])
-
-    async function getNotes() {
-      const result = await db.getAllAsync<Note>("SELECT id, title FROM notes");
+    const loadNotes = async () => {
+      const result = await getNotes(db)
       setNotes(result)
     }
+
+    useInsertionEffect(() => {
+      loadNotes()
+    }, [])
     
     // Gets the added note's name
     const [visibleAdd, setVisibleAdd] = useState(false);
@@ -31,7 +31,7 @@ export default function Index() {
         "INSERT INTO notes (title) VALUES (?)", title
       )
 
-      await getNotes()
+      await loadNotes()
     }
 
     // Remove notes
@@ -40,7 +40,7 @@ export default function Index() {
       console.log(await db.getFirstAsync("SELECT * FROM notes WHERE id = ?", id))
       await db.runAsync("DELETE FROM notes WHERE id = ?", id)
       console.log(await db.getFirstAsync("SELECT * FROM notes WHERE id = ?", id))
-      await getNotes()
+      await loadNotes()
     }
     
 
