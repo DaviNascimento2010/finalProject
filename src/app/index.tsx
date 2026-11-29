@@ -1,5 +1,5 @@
 import { NoteCard } from "@/components/notes"
-import { getNotes } from "@/services/notes";
+import { addNote, getNotes } from "@/services/notes";
 import { Note } from "@/types/notes";
 import { useSQLiteContext } from "expo-sqlite"
 import { useInsertionEffect, useState } from "react";
@@ -26,11 +26,8 @@ export default function Index() {
     const [title, setTitle] = useState("");
 
     // Adds the notes
-    async function addNote(title: string) {
-      await db.runAsync(
-        "INSERT INTO notes (title) VALUES (?)", title
-      )
-
+    const handleAddNote = async (title: string) => {
+      await addNote(db, title)
       await loadNotes()
     }
 
@@ -75,7 +72,7 @@ export default function Index() {
                 gap: 16}}>
                 <TextInput style={styles.titleInput} placeholder="Título da nota" onChangeText={setTitle} />
                 <TouchableOpacity onPress={() => {
-                  addNote(title)
+                  handleAddNote(title)
                   setVisibleAdd(false)
                 }}>
                   <Text style={{color: "white"}}>Adicionar</Text>

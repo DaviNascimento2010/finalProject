@@ -5,3 +5,10 @@ import { SQLiteDatabase } from "expo-sqlite";
 export async function getNotes(db: SQLiteDatabase) {
   return await db.getAllAsync<Note>("SELECT * FROM notes");
 }
+
+// Add notes
+export async function addNote(db:SQLiteDatabase, title: string) {
+  await db.runAsync(
+    "INSERT INTO notes (title) VALUES (?)", title
+  )
+}
