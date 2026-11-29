@@ -24,7 +24,7 @@ export default function Index() {
     }
     
     // Gets the added note's name
-    const [visible, setVisible] = useState(false);
+    const [visibleAdd, setVisibleAdd] = useState(false);
     const [title, setTitle] = useState("");
 
     // Adds the notes
@@ -32,7 +32,19 @@ export default function Index() {
       await db.runAsync(
         "INSERT INTO notes (title) VALUES (?)", title
       )
+
+      await getNotes()
     }
+
+    // Remove notes
+    const [visibleDel, setVisibleDel] = useState(false);
+    const deleteNote = async (id: number) => {
+      console.log(await db.getFirstAsync("SELECT * FROM notes WHERE id = ?", id))
+      await db.runAsync("DELETE FROM notes WHERE id = ?", id)
+      console.log(await db.getFirstAsync("SELECT * FROM notes WHERE id = ?", id))
+      await getNotes()
+    }
+    
 
     return (
     <View style={styles.container}>
@@ -41,13 +53,13 @@ export default function Index() {
       </View>
       <View style={styles.filesContainer}>
         <View style={styles.actionsBar}>
-          <TouchableOpacity onPress={() => setVisible(true)} >
+          <TouchableOpacity onPress={() => setVisibleAdd(true)} >
             <Text style={{ color: "#afafaf", fontSize: 24 }}>+</Text>
           </TouchableOpacity>
           <Modal
             animationType="fade"
-            visible={visible}
-            onRequestClose={() => setVisible(false)}
+            visible={visibleAdd}
+            onRequestClose={() => setVisibleAdd(false)}
             transparent={true}
           >
             <View style={{
@@ -66,12 +78,11 @@ export default function Index() {
                 <TextInput style={styles.titleInput} placeholder="Título da nota" onChangeText={setTitle} />
                 <TouchableOpacity onPress={() => {
                   addNote(title)
-                  getNotes()
-                  setVisible(false)
+                  setVisibleAdd(false)
                 }}>
                   <Text style={{color: "white"}}>Adicionar</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => setVisible(false)}>
+                <TouchableOpacity onPress={() => setVisibleAdd(false)}>
                   <Text style={{color: "white"}}>Cancelar</Text>
                 </TouchableOpacity>
               </View>
@@ -80,11 +91,45 @@ export default function Index() {
         </View>
         <FlatList
           data={notes}
+          keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => {
             if (item.title != "") {
-              return <Note title={item.title} id={item.id} />
+              return <View>
+                <Note title={item.title} id={item.id} onLongPress={() => setVisibleDel(true)}/>
+                  <Modal
+                  animationType="fade"
+                  visible={visibleDel}
+                  onRequestClose={() => setVisibleDel(false)}
+                  transparent={true}
+                  >
+                    <View style={{
+                      flex: 1,
+                      justifyContent: "center",
+                      alignItems: "center",
+                      backgroundColor: "#00000008"
+                      }}
+                    >
+                      <View style={{
+                        width: "85%",
+                        backgroundColor: "#181818",
+                        padding: 24,
+                        borderRadius: 16,
+                        gap: 16}}>
+                        <TouchableOpacity onPress={() => {
+                          deleteNote(item.id)
+                          setVisibleDel(false)
+                        }}
+                        >
+                          <Text style={{color: "white"}}>Remover</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  </Modal>
+              </View>
             }
-          }}
+          
+          }
+        }
         />
       </View>
     </View>

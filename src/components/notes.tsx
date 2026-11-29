@@ -1,20 +1,22 @@
-import { Link } from "expo-router"
-import { StyleSheet, Text, View } from "react-native"
+import { useRouter } from "expo-router"
+import { StyleSheet, Text, TouchableOpacity, TouchableOpacityProps, View } from "react-native"
 
 type NoteProps = {
   title: string
   id: number
-}
+} & Omit<TouchableOpacityProps, "id">
 
-export function Note(props: NoteProps,) {
+export function Note({ title, id, ...touchableProps }: NoteProps) {
+  const route = useRouter()
   return (
-    <Link href={{pathname: "/[id]", params: {id: props.id} }} >
-      <View style={styles.container}>
-        <Text style={styles.title}>
-          {props.title}
-        </Text>
-      </View>
-    </Link>
+    <TouchableOpacity {...touchableProps} onPress={() => route.push({ pathname: "/[id]", params: {id}})}>
+        <View style={styles.container}>
+          <Text style={styles.title}>
+            {title}
+          </Text>
+        </View>
+    </TouchableOpacity>
+    
     
   )
 }
