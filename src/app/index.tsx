@@ -1,5 +1,5 @@
 import { NoteCard } from "@/components/notes"
-import { addNote, getNotes } from "@/services/notes";
+import { addNote, deleteNote, getNotes } from "@/services/notes";
 import { Note } from "@/types/notes";
 import { useSQLiteContext } from "expo-sqlite"
 import { useInsertionEffect, useState } from "react";
@@ -11,12 +11,12 @@ export default function Index() {
 
     // Query for the notes's titles
     const [notes, setNotes] = useState<Note[]>([])
-
     const loadNotes = async () => {
       const result = await getNotes(db)
       setNotes(result)
     }
 
+    // Loads when page loaded
     useInsertionEffect(() => {
       loadNotes()
     }, [])
@@ -31,12 +31,10 @@ export default function Index() {
       await loadNotes()
     }
 
-    // Remove notes
+    // Removes notes
     const [visibleDel, setVisibleDel] = useState(false);
-    const deleteNote = async (id: number) => {
-      console.log(await db.getFirstAsync("SELECT * FROM notes WHERE id = ?", id))
-      await db.runAsync("DELETE FROM notes WHERE id = ?", id)
-      console.log(await db.getFirstAsync("SELECT * FROM notes WHERE id = ?", id))
+    const handleDeleteNote = async (id: number) => {
+      await deleteNote(db, id)
       await loadNotes()
     }
     
@@ -111,7 +109,7 @@ export default function Index() {
                         borderRadius: 16,
                         gap: 16}}>
                         <TouchableOpacity onPress={() => {
-                          deleteNote(item.id)
+                          handleDeleteNote(item.id)
                           setVisibleDel(false)
                         }}
                         >
