@@ -1,15 +1,13 @@
+import { Note } from "@/types/notes"
 import { useRouter } from "expo-router"
 import { StyleSheet, Text, TouchableOpacity, TouchableOpacityProps, View } from "react-native"
 
-type NoteProps = {
-  title: string
-  id: number
-} & Omit<TouchableOpacityProps, "id">
+type NoteProps = Note & Omit<TouchableOpacityProps, "id">
 
-export function NoteCard({ title, id, ...touchableProps }: NoteProps) {
+export function NoteCard({ id, title, ...touchableProps }: NoteProps) {
   const route = useRouter()
   return (
-    <TouchableOpacity {...touchableProps} onPress={() => route.push({ pathname: "/[id]", params: {id}})}>
+    <TouchableOpacity {...touchableProps} onPress={() => route.push({ pathname: "/[id]", params: {id: id.toString()}})}>
         <View style={styles.container}>
           <Text style={styles.title}>
             {title}

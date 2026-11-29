@@ -13,6 +13,7 @@ export async function addNote(db:SQLiteDatabase, title: string) {
   )
 }
 
+// Delete notes
 export async function deleteNote(db: SQLiteDatabase, id: number) {
       await db.runAsync("DELETE FROM notes WHERE id = ?", id)
 }

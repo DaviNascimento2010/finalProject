@@ -88,7 +88,7 @@ export default function Index() {
           renderItem={({ item }) => {
             if (item.title != "") {
               return <View>
-                <NoteCard title={item.title} id={item.id} onLongPress={() => setVisibleDel(true)}/>
+                <NoteCard {...item} activeOpacity={0.7} onLongPress={() => setVisibleDel(true)}/>
                   <Modal
                   animationType="fade"
                   visible={visibleDel}
