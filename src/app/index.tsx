@@ -1,9 +1,11 @@
 import { NoteCard } from "@/components/notes"
+import { Popup } from "@/components/popup";
 import { addNote, deleteNote, getNotes } from "@/services/notes";
+import { commonStyles } from "@/styles/commonStyles";
 import { Note } from "@/types/notes";
 import { useSQLiteContext } from "expo-sqlite"
 import { useInsertionEffect, useState } from "react";
-import { FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"
+import { Alert, FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"
 
 export default function Index() {
     // Gets the database
@@ -40,7 +42,7 @@ export default function Index() {
     
 
     return (
-    <View style={styles.container}>
+    <View style={commonStyles.container}>
       <View style={{flex: 2}}>
 
       </View>
@@ -49,38 +51,23 @@ export default function Index() {
           <TouchableOpacity onPress={() => setVisibleAdd(true)} >
             <Text style={{ color: "#afafaf", fontSize: 24 }}>+</Text>
           </TouchableOpacity>
-          <Modal
-            animationType="fade"
-            visible={visibleAdd}
-            onRequestClose={() => setVisibleAdd(false)}
-            transparent={true}
-          >
-            <View style={{
-              flex: 1,
-              justifyContent: "center",
-              alignItems: "center",
-              backgroundColor: "#0000006c"
-              }}
-            >
-              <View style={{
-                width: "85%",
-                backgroundColor: "#181818",
-                padding: 24,
-                borderRadius: 16,
-                gap: 16}}>
-                <TextInput style={styles.titleInput} placeholder="Título da nota" onChangeText={setTitle} />
-                <TouchableOpacity onPress={() => {
+          <Popup visible={visibleAdd} onRequestClose={() => setVisibleAdd(false)}>
+            <>
+              <TextInput style={styles.titleInput} placeholder="Título da nota" onChangeText={setTitle} />
+              <View style={{ flexDirection: "row", gap: 12 }}>
+                  <TouchableOpacity onPress={() => {
                   handleAddNote(title)
                   setVisibleAdd(false)
-                }}>
+                  }}
+                >
                   <Text style={{color: "white"}}>Adicionar</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => setVisibleAdd(false)}>
                   <Text style={{color: "white"}}>Cancelar</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          </Modal>
+            </>
+          </Popup>
         </View>
         <FlatList
           data={notes}
@@ -89,36 +76,16 @@ export default function Index() {
             if (item.title != "") {
               return <View>
                 <NoteCard {...item} activeOpacity={0.7} onLongPress={() => setVisibleDel(true)}/>
-                  <Modal
-                  animationType="fade"
-                  visible={visibleDel}
-                  onRequestClose={() => setVisibleDel(false)}
-                  transparent={true}
-                  >
-                    <View style={{
-                      flex: 1,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      backgroundColor: "#00000008"
-                      }}
+                  <Popup visible={visibleDel} onRequestClose={() => setVisibleDel(false)}>
+                    <TouchableOpacity onPress={() => {
+                      handleDeleteNote(item.id)
+                      setVisibleDel(false)
+                    }}
                     >
-                      <View style={{
-                        width: "85%",
-                        backgroundColor: "#181818",
-                        padding: 24,
-                        borderRadius: 16,
-                        gap: 16}}>
-                        <TouchableOpacity onPress={() => {
-                          handleDeleteNote(item.id)
-                          setVisibleDel(false)
-                        }}
-                        >
-                          <Text style={{color: "white"}}>Remover</Text>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </Modal>
-              </View>
+                      <Text style={{color: "white"}}>Remover</Text>
+                    </TouchableOpacity>
+                  </Popup>
+                </View>
             }
           
           }
@@ -129,29 +96,27 @@ export default function Index() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#181818",
-  },
-  actionsBar: {
-    width: "100%",
-    height: 32,
-    justifyContent: "center",
-    alignItems: "flex-end",
-    paddingRight: 64 ,
-    borderBottomWidth: 0.7,
-    borderColor: "#4a4a4a"
-  },
-  filesContainer: {
-    flex: 3,
-    backgroundColor: "#212121",
-  },
-  titleInput: {
-    width: "80%",
-    backgroundColor: "#535353",
-    borderWidth: 1,
-    borderColor: "#1e1e1e",
-    borderRadius: 8,
+const styles = StyleSheet.create(
+  {
+    actionsBar: {
+      width: "100%",
+      height: 32,
+      justifyContent: "center",
+      alignItems: "flex-end",
+      paddingRight: 64 ,
+      borderBottomWidth: 0.7,
+      borderColor: "#4a4a4a"
+    },
+    filesContainer: {
+      flex: 3,
+      backgroundColor: "#212121",
+    },
+    titleInput: {
+      width: "80%",
+      backgroundColor: "#535353",
+      borderWidth: 1,
+      borderColor: "#1e1e1e",
+      borderRadius: 8,
+    }
   }
-})
+)
