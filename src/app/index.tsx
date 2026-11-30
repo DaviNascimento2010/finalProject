@@ -1,9 +1,10 @@
-import { NoteCard } from "@/components/notes"
+import { NoteCard } from "@/components/noteCard"
 import { Popup } from "@/components/popup";
 import { addNote, deleteNote, getNotes } from "@/services/notes";
 import { commonStyles } from "@/styles/commonStyles";
 import { Note } from "@/types/notes";
 import { useSQLiteContext } from "expo-sqlite"
+import { SymbolView } from "expo-symbols";
 import { useInsertionEffect, useState } from "react";
 import { Alert, FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"
 
@@ -49,11 +50,11 @@ export default function Index() {
       <View style={styles.filesContainer}>
         <View style={styles.actionsBar}>
           <TouchableOpacity onPress={() => setVisibleAdd(true)} >
-            <Text style={{ color: "#afafaf", fontSize: 24 }}>+</Text>
+            <SymbolView name={{android: "add", ios: "plus", web: "add"}} tintColor={"#afafaf"} size={32}/>
           </TouchableOpacity>
           <Popup visible={visibleAdd} onRequestClose={() => setVisibleAdd(false)}>
             <>
-              <TextInput style={styles.titleInput} placeholder="Título da nota" onChangeText={setTitle} />
+              <TextInput style={styles.titleInput} placeholder="Título da nota" placeholderTextColor={"#afafaf"} onChangeText={setTitle} />
               <View style={{ flexDirection: "row", gap: 12 }}>
                   <TouchableOpacity onPress={() => {
                   handleAddNote(title)
@@ -77,17 +78,21 @@ export default function Index() {
               return <View>
                 <NoteCard {...item} activeOpacity={0.7} onLongPress={() => setVisibleDel(true)}/>
                   <Popup visible={visibleDel} onRequestClose={() => setVisibleDel(false)}>
-                    <TouchableOpacity onPress={() => {
-                      handleDeleteNote(item.id)
-                      setVisibleDel(false)
-                    }}
-                    >
-                      <Text style={{color: "white"}}>Remover</Text>
-                    </TouchableOpacity>
+                    <View style={{ flexDirection: "row", gap: 12 }}>
+                      <TouchableOpacity onPress={() => {
+                        handleDeleteNote(item.id)
+                        setVisibleDel(false)
+                        }}
+                      >
+                        <Text style={{color: "white"}}>Remover</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={() => setVisibleDel(false)}>
+                        <Text style={{color: "white"}}>Cancelar</Text>
+                      </TouchableOpacity>
+                    </View>
                   </Popup>
                 </View>
             }
-          
           }
         }
         />
@@ -117,6 +122,7 @@ const styles = StyleSheet.create(
       borderWidth: 1,
       borderColor: "#1e1e1e",
       borderRadius: 8,
+      padding: 12,
     }
   }
 )

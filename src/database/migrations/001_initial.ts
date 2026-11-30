@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from "expo-sqlite";
   
 export async function migration001(db: SQLiteDatabase) {
   await db.execAsync(`
-    CREATE TABLE IF NOT EXISTs notes (
+    CREATE TABLE IF NOT EXISTS notes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       content TEXT NOT NULL DEFAULT "",
