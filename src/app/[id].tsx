@@ -1,4 +1,5 @@
 import NoteContent from "@/components/noteContent";
+import { getNote } from "@/services/notes";
 import { commonStyles } from "@/styles/commonStyles";
 import { Note } from "@/types/notes";
 import { useLocalSearchParams } from "expo-router";
@@ -11,19 +12,19 @@ export default function NotePage() {
   const db = useSQLiteContext()
 
   const [note, setNote] = useState<Note | null>(null)
-  async function getNote() {
-    const result = await db.getFirstAsync<Note>("SELECT * FROM notes WHERE id = ?", Number(id))
+  async function loadNote() {
+    const result = await getNote(db, Number(id))
     setNote(result)
   }
 
   useEffect(() => {
-    getNote()
+    loadNote()
   }, [])
 
   const handleSave = useCallback(async (content: string) => {
     try {
       await db.runAsync("UPDATE notes SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [content, Number(id)])
-      getNote()
+      loadNote()
     } catch (error) {
       console.error("Erro ao atualizar nota:", error);
       throw(error);

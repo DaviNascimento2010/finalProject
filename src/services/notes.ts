@@ -6,6 +6,11 @@ export async function getNotes(db: SQLiteDatabase) {
   return await db.getAllAsync<Note>("SELECT * FROM notes");
 }
 
+// Query for a single note
+export async function getNote(db: SQLiteDatabase, id: Note["id"]) {
+  return await db.getFirstAsync<Note>("SELECT * FROM notes WHERE id = ?", Number(id))
+}
+
 // Add notes
 export async function addNote(db:SQLiteDatabase, title: string) {
   await db.runAsync(
