@@ -1,6 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 
 type NoteContentProps = {
   content: string | undefined
@@ -9,7 +9,23 @@ type NoteContentProps = {
 
 export default function NoteContent({content, onSave}: NoteContentProps) {
   const [text, setText] = useState(content ?? "");
+  const textRef = useRef(content ?? "");
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const savedTextRef = useRef(content ?? "");
+
   const firstRender = useRef(true)
+
+  const saveText = useCallback(async () => {
+    const currentText = textRef.current;
+    if (currentText === savedTextRef.current) return;
+
+    try {
+      await onSave(currentText);
+      savedTextRef.current = currentText;
+    } catch (error) {
+      throw (error)
+    }
+  }, [onSave]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -17,12 +33,26 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
       return;
     }
 
-    const timeout = setTimeout(() => {
-      onSave(text);
-    }, 1000)
+    timeoutRef.current = setTimeout(() => {
+      timeoutRef.current = null;
+      void saveText();
+    }, 1000);
 
-    return () => clearTimeout(timeout)
-  }, [text, onSave])
+    return () => clearTimeout(timeoutRef.current)
+  }, [text, saveText]);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+          timeoutRef.current = null;
+        }
+
+        void saveText();
+      };
+    }, [saveText])
+  );
 
   return (
     <View style={styles.sheet}>
@@ -31,7 +61,7 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
       multiline
       textAlignVertical="top"
       value={text}
-      onChangeText={setText}
+      onChangeText={(value) => {setText(value); textRef.current = value}}
       selectTextOnFocus={false}
       textBreakStrategy="simple"
       />

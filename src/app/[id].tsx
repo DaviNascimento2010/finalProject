@@ -25,6 +25,7 @@ export default function NotePage() {
       await db.runAsync("UPDATE notes SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [content, Number(id)])
       getNote()
     } catch (error) {
+      console.error("Erro ao atualizar nota:", error);
       throw(error);
     }
   }, [db, id])
