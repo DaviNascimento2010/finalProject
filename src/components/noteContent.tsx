@@ -1,4 +1,6 @@
+import { detectLinkTrigger } from "@/utils/detectLinkTrigger";
 import { useFocusEffect } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 
@@ -8,6 +10,8 @@ type NoteContentProps = {
 }
 
 export default function NoteContent({content, onSave}: NoteContentProps) {
+  const db = useSQLiteContext()
+
   const [text, setText] = useState(content ?? "");
   const textRef = useRef(content ?? "");
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -64,6 +68,10 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
       onChangeText={(value) => {setText(value); textRef.current = value}}
       selectTextOnFocus={false}
       textBreakStrategy="simple"
+      onSelectionChange={(e) => {
+        const { start } = e.nativeEvent.selection
+        detectLinkTrigger(db, textRef.current, start)
+      }}
       />
     </View>
   )
