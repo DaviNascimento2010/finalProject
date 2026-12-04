@@ -1,8 +1,10 @@
 import { detectLinkTrigger } from "@/utils/detectLinkTrigger";
+import type { Note } from "@/types/notes";
 import { useFocusEffect } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
+import Suggestions from "./suggestions";
 
 type NoteContentProps = {
   content: string | undefined
@@ -13,9 +15,12 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
   const db = useSQLiteContext()
 
   const [text, setText] = useState(content ?? "");
+  const [data, setData] = useState<Note[] | undefined>(undefined)
+
   const textRef = useRef(content ?? "");
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const savedTextRef = useRef(content ?? "");
+  const selectionRequestRef = useRef(0)
 
   const firstRender = useRef(true)
 
@@ -58,6 +63,15 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
     }, [saveText])
   );
 
+  const handleSelectionChange = async (e: any) => {
+    const requestId = ++selectionRequestRef.current
+    const { start } = e.nativeEvent.selection
+    const result = await detectLinkTrigger(db, textRef.current, start)
+    if (requestId === selectionRequestRef.current) {
+      setData(result)
+    }
+  }
+
   return (
     <View style={styles.sheet}>
       <TextInput
@@ -68,11 +82,11 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
       onChangeText={(value) => {setText(value); textRef.current = value}}
       selectTextOnFocus={false}
       textBreakStrategy="simple"
-      onSelectionChange={(e) => {
-        const { start } = e.nativeEvent.selection
-        detectLinkTrigger(db, textRef.current, start)
-      }}
+      onSelectionChange={handleSelectionChange}
       />
+      <View style={{position: "absolute", bottom: 0, left: 0, right: 0, height: "70%"}}>
+        {data !== undefined && <Suggestions array={data} />}
+      </View>
     </View>
   )
 }

@@ -5,4 +5,9 @@ export const commonStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#181818",
   },
+  divider: {
+    height: 1,
+    backgroundColor: "#FFFFFF",
+    marginHorizontal: -8,
+  }
 })

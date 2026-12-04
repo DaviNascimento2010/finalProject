@@ -24,6 +24,6 @@ export async function deleteNote(db: SQLiteDatabase, id: number) {
 }
 
 // Search notes by title
-export async function searchNotes(db: SQLiteDatabase, query: string) {
-  return await db.getAllAsync<Note>("SELECT * FROM notes WHERE title LIKE ?", `%${query}%`)
+export async function suggestNotes(db: SQLiteDatabase, query: string) {
+  return await db.getAllAsync<Note>("SELECT * FROM notes WHERE title LIKE ? LIMIT 3", `%${query}%`)
 }

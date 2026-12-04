@@ -1,5 +1,5 @@
+import { suggestNotes } from "@/services/notes";
 import { SQLiteDatabase } from 'expo-sqlite';
-import { searchNotes } from "@/services/notes"
 
 
 export async function detectLinkTrigger(db: SQLiteDatabase, text: string, cursorPosition: number) {
@@ -13,7 +13,7 @@ export async function detectLinkTrigger(db: SQLiteDatabase, text: string, cursor
 
   if (isLink) {
     const linkText = text.slice(lastOpen + 2, cursorPosition)
-
-    return await searchNotes(db, linkText.trim())
+    const data = await suggestNotes(db, linkText.trim())
+    return data
   }
 }
