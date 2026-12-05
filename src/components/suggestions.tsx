@@ -1,18 +1,30 @@
 import { commonStyles } from "@/styles/commonStyles";
 import { Note } from "@/types/notes";
-import { StyleSheet, Text, View, Platform } from "react-native";
+import { StyleSheet, Text, View, Platform, Pressable } from "react-native";
 
-export default function Suggestions({ array }: { array: Note[] | undefined}) {
+type SuggestionsProps = {
+  array: Note[] | undefined
+  onSelect: (title: Note["title"]) => void
+}
+
+export default function Suggestions({ array, onSelect }: SuggestionsProps) {
   return (
     <View style={styles.container}>
         {array?.map((note) => (
-        <>
-          <Text key={note.id} style={styles.suggestion}>{note.title}</Text>
+        <View key={note.id}>
+          <Pressable
+          style={ styles.suggestion}
+          onPress={() => {
+            onSelect(note.title)
+          }}>
+            <Text style={styles.suggestionText}>{note.title}</Text>
+          </Pressable>
+
           <View style={commonStyles.divider} />
-        </>
+        </View>
       ))}
     </View>
-  )
+    )
 }
 
 const styles = StyleSheet.create({
@@ -23,10 +35,10 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   suggestion: {
+    padding: 8,
+  },
+  suggestionText: {
     color: "#FFFFFF",
     fontSize: 16,
-    padding: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: "#FFFFFF"
   }
 })

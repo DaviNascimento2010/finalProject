@@ -72,6 +72,17 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
     }
   }
 
+  const handleSuggestionSelect = async (title: Note["title"]) => {
+    const lastOpen = text.lastIndexOf("[[")
+    const lastClose = text.lastIndexOf("]]")
+    if (lastClose !== -1 ) {
+      setText(text.slice(0, lastOpen + 2) + title + text.slice(lastClose))
+    }
+    else {
+      setText(text.slice(0, lastOpen + 2) + title + ']]')
+    }
+  }
+
   return (
     <View style={styles.sheet}>
       <TextInput
@@ -85,7 +96,7 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
       onSelectionChange={handleSelectionChange}
       />
       <View style={{position: "absolute", bottom: 0, left: 0, right: 0, height: "70%"}}>
-        {data !== undefined && <Suggestions array={data} />}
+        {data !== undefined && <Suggestions array={data} onSelect={handleSuggestionSelect}/>}
       </View>
     </View>
   )
