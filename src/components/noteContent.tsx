@@ -1,17 +1,17 @@
-import { detectLinkTrigger } from "@/utils/detectLinkTrigger";
 import type { Note } from "@/types/notes";
+import { detectLinkTrigger } from "@/utils/detectLinkTrigger";
 import { useFocusEffect } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import Suggestions from "./suggestions";
 
-type NoteContentProps = {
+type NoteEditorProps = {
   content: string | undefined
   onSave: (content: string) => Promise<void>
 }
 
-export default function NoteContent({content, onSave}: NoteContentProps) {
+export default function NoteEditor({content, onSave}: NoteEditorProps) {
   const db = useSQLiteContext()
 
   const [text, setText] = useState(content ?? "");
@@ -75,7 +75,8 @@ export default function NoteContent({content, onSave}: NoteContentProps) {
   const handleSuggestionSelect = async (title: Note["title"]) => {
     const lastOpen = text.lastIndexOf("[[")
     const lastClose = text.lastIndexOf("]]")
-    if (lastClose !== -1 ) {
+
+    if (lastClose > lastOpen ) {
       setText(text.slice(0, lastOpen + 2) + title + text.slice(lastClose))
     }
     else {

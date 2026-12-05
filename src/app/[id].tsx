@@ -1,4 +1,4 @@
-import NoteContent from "@/components/noteContent";
+import NoteEditor from "@/components/noteContent";
 import { getNote } from "@/services/notes";
 import { commonStyles } from "@/styles/commonStyles";
 import { Note } from "@/types/notes";
@@ -37,7 +37,7 @@ export default function NotePage() {
             <Text style={styles.title}>{note?.title}</Text>
           </View>
           <View>
-            {note !== null && <NoteContent content={note.content} onSave={handleSave}
+            {note !== null && <NoteEditor content={note.content} onSave={handleSave}
               />}
           </View>
         </View>
